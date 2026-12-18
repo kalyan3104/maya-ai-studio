@@ -4,7 +4,7 @@ WORKDIR /studio
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY static static
-COPY app.py .
+COPY app.py story.py cartoon.py .
 RUN useradd -m maya && mkdir data && chown maya data
 USER maya
 EXPOSE 5050

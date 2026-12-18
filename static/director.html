@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Story director • Maya</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f5fa;
+        color: #242137;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      header,
+      .line,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #deddea;
+        padding: 15px 4%;
+        justify-content: space-between;
+      }
+      b {
+        font-size: 21px;
+        letter-spacing: -0.8px;
+      }
+      b i {
+        color: #7840ec;
+        font-style: normal;
+      }
+      button,
+      input,
+      textarea,
+      select,
+      a {
+        font: inherit;
+        color: inherit;
+        padding: 10px 13px;
+        border: 1px solid #dfdeea;
+        border-radius: 10px;
+        background: white;
+        min-width: 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      button:hover,
+      a:hover {
+        background: #f1ebff;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .primary {
+        background: #683bea;
+        color: white;
+        border: none;
+      }
+      .primary:hover {
+        background: #5729cf;
+      }
+      main {
+        max-width: 1250px;
+        display: grid;
+        grid-template-columns: 260px minmax(320px, 1fr) 336px;
+        gap: 18px;
+        margin: 28px auto;
+        padding: 0 18px;
+      }
+      section,
+      aside,
+      article,
+      dialog {
+        min-width: 0;
+        background: white;
+        border-radius: 18px;
+        border: 1px solid #e3e1f0;
+        padding: 18px;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: -0.5px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 16px 0 6px;
+      }
+      textarea,
+      input:not([type="checkbox"]),
+      select {
+        width: 100%;
+        background: #faf9fd;
+        line-height: 1.5;
+      }
+      textarea {
+        resize: vertical;
+      }
+      input[type="checkbox"] {
+        accent-color: #673bea;
+      }
+      .line > * {
+        flex: 1;
+      }
+      .line label {
+        margin-top: 10px;
+      }
+      .line select {
+        margin-top: 6px;
+        font-weight: 400;
+      }
+      #list {
+        max-height: 540px;
+        overflow-y: auto;
+        margin: 12px -6px 0;
+        scrollbar-width: thin;
+      }
+      #list button {
+        display: flex;
+        text-align: left;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid transparent;
+        padding: 7px;
+        width: 100%;
+      }
+      #list button.active {
+        border-color: #744afb;
+        background: #f2eeff;
+      }
+      #list span {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      small {
+        font-size: 12px;
+        display: block;
+        color: #807995;
+        margin-bottom: 4px;
+      }
+      .scene {
+        background-image: url(/storyboard.jpg);
+        background-size: 500% 400%;
+        aspect-ratio: 9/16;
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+        flex: none;
+        width: 35px;
+      }
+      article {
+        background: #191724;
+        color: white;
+        align-self: start;
+      }
+      #still,
+      video {
+        width: 100%;
+        margin: 16px auto;
+        display: block;
+        max-width: 300px;
+        border-radius: 12px;
+      }
+      #subtitle {
+        position: absolute;
+        bottom: 2%;
+        left: 2%;
+        right: 2%;
+        text-align: center;
+        padding: 12px 5px;
+        background: #15112be0;
+        border-radius: 9px;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+      #subtitle:empty {
+        display: none;
+      }
+      nav {
+        margin: 14px 0;
+      }
+      #render {
+        width: 100%;
+        margin-top: 20px;
+        padding: 14px;
+      }
+      #state {
+        font-size: 14px;
+        color: #6040ac;
+        overflow-wrap: anywhere;
+      }
+      #downloads a {
+        background: #ece6ff;
+        color: #5132b6;
+        padding: 9px;
+        text-align: center;
+      }
+      p {
+        color: #736b83;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      dialog {
+        width: min(540px, 94%);
+      }
+      dialog::backdrop {
+        background: #17132999;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 990px) {
+        main {
+          grid-template-columns: 1fr 320px;
+        }
+        aside {
+          grid-column: 1/-1;
+        }
+        #list {
+          display: flex;
+          gap: 6px;
+          overflow: auto;
+        }
+        #list button {
+          width: 170px;
+          flex: none;
+        }
+      }
+      @media (max-width: 680px) {
+        main {
+          grid-template-columns: 1fr;
+          padding: 0 10px;
+          margin: 12px auto;
+          gap: 10px;
+        }
+        header {
+          padding: 12px;
+        }
+        section,
+        aside {
+          padding: 13px;
+        }
+        nav {
+          gap: 6px;
+        }
+        button,
+        a {
+          padding: 9px;
+        }
+        #list button {
+          width: 145px;
+        }
+        .scene {
+          width: 29px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i>▶ Maya</i> / Story director</b><a href="/">Clip editor</a>
+    </header>
+    <main>
+      <aside>
+        <div class="line">
+          <h2>Scenes</h2>
+          <button id="importer">Paste script</button>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <section>
+        <h1>Tenali cartoon</h1>
+        <label for="title">Opening title</label
+        ><input id="title" maxlength="55" />
+        <div class="line">
+          <label>Speaker<select id="voice"></select></label
+          ><label>Action<select id="shot"></select></label>
+        </div>
+        <label for="dialogue" id="caption">Dialogue</label
+        ><textarea rows="3" id="dialogue" maxlength="95"></textarea>
+        <nav>
+          <button id="before" aria-label="Earlier">←</button
+          ><button id="after" aria-label="Later">→</button
+          ><button id="add">＋ Scene</button><button id="remove">Remove</button>
+        </nav>
+        <hr style="border: 1px solid #eee" />
+        <div class="line">
+          <label
+            >Language<select id="language">
+              <option value="te">Telugu</option>
+              <option value="en">English</option>
+            </select></label
+          ><label
+            >Duration<select id="seconds">
+              <option value="0">Auto</option>
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="90">90 seconds</option>
+            </select></label
+          >
+        </div>
+        <div class="line">
+          <label><input type="checkbox" id="subs" /> Captions</label
+          ><label><input type="checkbox" id="music" /> Music</label>
+        </div>
+        <button id="render" class="primary">Render story</button>
+        <p id="state" role="status"></p>
+        <div class="line">
+          <button id="reset">Load example</button
+          ><button id="save">Save script</button>
+        </div>
+      </section>
+      <article>
+        <strong id="sceneName">Scene preview</strong>
+        <div class="scene" id="still"><div id="subtitle"></div></div>
+        <video controls playsinline hidden></video>
+        <div class="line" id="downloads" hidden>
+          <a id="movie" download>MP4 ↓</a><a id="srt" download>Subtitles ↓</a>
+        </div>
+      </article>
+    </main>
+    <dialog id="panel">
+      <h2>Turn a script into scenes</h2>
+      <p>
+        One line per scene, up to 32 lines of 95 characters. Start with Tenali:,
+        Wife:, Purple:, Green: or Narrator: to assign a voice. Choose the action
+        for each scene after importing. This replaces your draft scenes.
+      </p>
+      <textarea rows="9" id="script"></textarea>
+      <p id="warning"></p>
+      <nav>
+        <button id="cancel">Cancel</button
+        ><button class="primary" id="split">Create scenes</button>
+      </nav>
+    </dialog>
+    <script src="/static/director.js"></script>
+  </body>
+</html>

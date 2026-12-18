@@ -120,3 +120,33 @@ with patch.object(app, "key", "mock"), patch.object(
     assert send().status_code == 200
     assert json.loads(net.call_args.args[0].data)["input"][1]["type"] == "image"
 print("Timeline, local CLI and cloud request checks passed")
+
+import time
+
+story = dict(
+    title="A surprise",
+    language="en",
+    seconds=0,
+    music=False,
+    subs=True,
+    rows=[dict(voice=1, shot=3, line="Hello!")],
+)
+
+
+def story_test(payload):
+    response = client.post("/story", json=payload, headers=headers)
+    assert response.status_code == 202
+    for _ in range(300):
+        result = client.get("/story/" + response.json["job"]).json
+        if "error" in result or "url" in result:
+            return result
+        time.sleep(0.1)
+    raise AssertionError("Story render timeout")
+
+
+result = story_test(story)
+assert result.get("progress") == 100, result
+assert b"Hello!" in client.get(result["srt"]).data
+assert client.get(result["url"]).status_code == 200
+assert "error" in story_test(dict(story, rows=[]))
+print("Story and caption checks passed")

@@ -49,3 +49,20 @@ Open a rendered clip from My exports or generate a new one. Choose Add to timeli
 
 ### Verification
 Run python test.py with FFmpeg and the Python requirements installed. It writes sample outputs to data/, tests actual offline rendering and joining and simulates the Wan subprocess and Gemini HTTP responses. It does not spend API credits or load model weights.
+
+## Version 3 — Story director
+Open Story director from the clip editor. The included 20-scene Telugu garden story renders locally without a cloud key. Select a thumbnail to change its dialogue, speaker and action. Use the arrows to reorder or add and remove scenes. Paste script accepts one line per scene, with optional speaker labels:
+
+```text
+Narrator: ఒక రాత్రి ఇద్దరు దొంగలు వచ్చారు.
+Tenali: ఏమేవ్! ఊళ్లో దొంగలు పడ్డారట!
+Wife: అయితే మన బంగారం ఎక్కడ దాచాలి?
+Purple: బావిలో చూద్దాం!
+Green: ముందు నీళ్లు తోడాలి!
+```
+
+Choose Telugu or English for the whole movie and match the speaker to a character visible in the selected scene. Pick Auto for natural spacing. Fixed lengths distribute spare time between lines. If speech cannot fit, choose a longer duration or shorten the script. Limit 32 scenes of 95 characters each and three minutes overall.
+
+Render story creates a 720×1280 24 fps MP4 plus a timed SRT file. Captions controls the burned-in subtitles. The draft is local to this browser. Save script downloads the dialogue and speaker labels only. Active jobs can resume polling after a page reload while the same server stays up. My exports in the clip editor also lists finished movies after the director receives the result.
+
+This mode uses a fixed cast and animated 2D scenes. Speech energy controls the speaking character's mouth. Voices are pitch variations of synthetic speech, without phoneme matching or cloning. It does not invoke the separate Wan or Gemini integrations.

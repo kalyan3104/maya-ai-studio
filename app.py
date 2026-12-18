@@ -220,7 +220,7 @@ def media(id):
     return send_file(path, download_name="Maya-" + str(id)[:8] + ".mp4")
 
 
-def speech(text, lang, path):
+def speech(text, lang, path, pitch=50, speed=166):
     lib = c.CDLL(str(engine.get_library_path()))
     rate = lib.espeak_Initialize(2, 0, str(engine.get_data_path()).encode(), 0)
     chunks = []
@@ -235,7 +235,8 @@ def speech(text, lang, path):
         lib.espeak_SetSynthCallback(capture)
         if lib.espeak_SetVoiceByName(lang.encode()):
             raise ValueError("Voice unavailable")
-        lib.espeak_SetParameter(1, 166, 0)
+        lib.espeak_SetParameter(1, speed, 0)
+        lib.espeak_SetParameter(3, pitch, 0)
         s = text.encode()
         lib.espeak_Synth(s, len(s) + 1, 0, 1, 0, 1, None, None)
         with wave.open(str(path), "wb") as w:
@@ -423,6 +424,10 @@ def render():
     finally:
         lock.release()
 
+
+from story import register
+
+register(app, lock, data, assets, speech)
 
 if __name__ == "__main__":
     app.run(port=5050)
