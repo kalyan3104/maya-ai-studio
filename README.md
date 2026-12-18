@@ -26,3 +26,26 @@ Set GEMINI_API_KEY in the server environment and restart (add -e GEMINI_API_KEY 
 Use locally. The server has no user authentication, handles one render at a time and must not be exposed to the public internet. A public source repository does not host a running application.
 
 Run python test.py to render and decode two test movies. Assets include original kitten artwork, bells and a merged Noto Sans / Noto Sans Telugu font under OFL (static/font-license.txt).
+
+## Version 2 — hybrid generation
+For Image to video or Text to video, select Local GPU or Cloud. Neither provider is a fallback for the other. The setup indicators check file paths or key presence only. A model run may still fail because of hardware, missing dependencies, provider access, or quota. Keep the browser open until the render finishes.
+
+### Local GPU (native installation)
+Use a separate Python environment for the official [Wan 2.2 CLI](https://github.com/Wan-Video/Wan2.2). Follow its installation and GPU requirements, install its dependencies and download the original Wan-AI/Wan2.2-TI2V-5B checkpoint, not the Diffusers version. Verify the official CLI example works before connecting Maya. Use only trusted local installations. The standard Dockerfile is for Motion and cloud modes.
+
+Set these absolute paths before starting Maya in its own environment, replacing the examples with your locations.
+
+```bash
+export WAN_DIR=/opt/Wan2.2
+export WAN_WEIGHTS=/models/Wan2.2-TI2V-5B
+export WAN_PYTHON=/opt/wan-venv/bin/python
+python app.py
+```
+
+On Windows PowerShell use $env:WAN_DIR = 'C:\Wan2.2' and likewise for the weights and python.exe paths. The app runs generate.py with CPU offload, 121 frames and a user-specified seed. Wan produces silent video. Native output is 704×1280 or 1280×704. Use the timeline for exact 9:16 or 16:9 dimensions. A fixed seed can help compare prompts but cannot guarantee character consistency. No automatic lip sync.
+
+### Timeline
+Open a rendered clip from My exports or generate a new one. Choose Add to timeline. Trim using In and Out in seconds, reorder with arrows, preview individual trims muted and select 720p or 1080p. Format in the editor sets the output aspect ratio. Up to 12 clips, 5 minutes total, minimum 0.2 seconds per clip. Export normalizes to 24 fps H.264 with stereo AAC and pads mixed aspect ratios. Scaling to 1080p does not create additional source detail. Timeline edits persist in this browser only.
+
+### Verification
+Run python test.py with FFmpeg and the Python requirements installed. It writes sample outputs to data/, tests actual offline rendering and joining and simulates the Wan subprocess and Gemini HTTP responses. It does not spend API credits or load model weights.

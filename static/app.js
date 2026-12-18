@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id),
   video = document.querySelector("video");
+let gpu = false,
+  current = null;
 let mode = "local",
   art = "star",
   custom = "",
@@ -29,11 +31,24 @@ function update() {
   $("status").textContent = local
     ? "Still preview · Camera motion appears in export"
     : "Gemini Omni Flash";
-  $("go").textContent = local ? "✦   Render MP4" : "✦   Generate with Gemini";
-  $("go").disabled = busy || (!local && !ai);
-  $("notice").textContent = ai
-    ? "Google receives the prompt and any selected reference. Charges may apply."
-    : "Set GEMINI_API_KEY on the server and restart to enable cloud video. Motion mode works offline.";
+  const wan = $("provider").value === "wan";
+  $("seedLabel").hidden = $("seed").disabled = local || !wan;
+  $("go").textContent = local
+    ? "Render MP4"
+    : wan
+      ? "Generate locally"
+      : "Generate with Gemini";
+  $("go").disabled = busy || (!local && !(wan ? gpu : ai));
+  $("notice").textContent = wan
+    ? gpu
+      ? "Wan paths configured. Local video is silent, about 5 seconds."
+      : "Set WAN_DIR, WAN_WEIGHTS and WAN_PYTHON on the server. GPU required."
+    : ai
+      ? "Google receives your prompt and reference. Charges may apply."
+      : "Set GEMINI_API_KEY on the server to enable cloud generation.";
+  if (!local)
+    $("status").textContent = wan ? "Local GPU · Wan 2.2" : "Cloud · Gemini";
+  $("add").hidden = true;
   $("download").hidden = video.hidden = true;
   video.pause();
   $("error").textContent = "";
@@ -67,6 +82,8 @@ $("file").onchange = () => {
 };
 $("form").oninput = update;
 function show(entry) {
+  current = entry;
+  $("add").hidden = false;
   $("frame").hidden = $("empty").hidden = true;
   $("title").textContent = "Export";
   $("meta").textContent = entry.label;
@@ -94,6 +111,8 @@ $("form").onsubmit = async (e) => {
   if (busy) return;
   const options = {
     mode,
+    provider: $("provider").value,
+    seed: Number($("seed").value),
     art,
     seconds: Number($("seconds").value),
     text: $("scriptText").value,
@@ -107,6 +126,7 @@ $("form").onsubmit = async (e) => {
       return;
     }
     if (
+      options.provider === "gemini" &&
       !confirm(
         "Send this prompt" +
           (mode === "image" ? " and image" : "") +
@@ -114,7 +134,7 @@ $("form").onsubmit = async (e) => {
       )
     )
       return;
-    options.consent = true;
+    options.consent = options.provider === "gemini";
   }
   const body = new FormData();
   body.append("options", JSON.stringify(options));
@@ -139,6 +159,7 @@ $("form").onsubmit = async (e) => {
     if (!r.ok) throw Error(result.error);
     let entry = {
       url: result.url,
+      duration: result.duration,
       label: options.ratio + " · " + new Date().toLocaleString(),
     };
     historyList.unshift(entry);
@@ -154,8 +175,13 @@ $("form").onsubmit = async (e) => {
       )
       .forEach((el) => (el.disabled = false));
     $("seconds").disabled = mode !== "local";
+    $("seed").disabled = mode === "local" || $("provider").value !== "wan";
     $("go").textContent =
-      mode === "local" ? "✦   Render MP4" : "✦   Generate with Gemini";
+      mode === "local"
+        ? "Render MP4"
+        : $("provider").value === "wan"
+          ? "Generate locally"
+          : "Generate with Gemini";
   }
 };
 update();
@@ -163,5 +189,122 @@ fetch("/config")
   .then((r) => r.json())
   .then((r) => {
     ai = r.ai;
+    gpu = r.wan;
+    if (ai && !gpu) $("provider").value = "gemini";
     if (!busy && video.hidden) update();
   });
+let clips = JSON.parse(localStorage.getItem("maya-timeline") || "[]");
+function saveTimeline() {
+  localStorage.setItem("maya-timeline", JSON.stringify(clips));
+  const seconds = clips.reduce((n, c) => n + c.end - c.start, 0);
+  $("length").textContent =
+    clips.length + " clips · " + seconds.toFixed(1) + "s · " + $("ratio").value;
+  $("join").disabled =
+    !clips.length ||
+    clips.some(
+      (c) => c.start < 0 || c.end > c.duration || c.end - c.start < 0.2,
+    );
+}
+function drawTimeline() {
+  const track = $("track");
+  track.textContent = clips.length
+    ? ""
+    : "Render a clip or open My exports, then add it here.";
+  clips.forEach((clip, i) => {
+    const card = document.createElement("div");
+    card.className = "clip";
+    card.innerHTML =
+      '<video muted playsinline preload="auto"></video><div class="row"><label>In (s)<input type="number" min="0" step=".01"></label><label>Out (s)<input type="number" min="0" step=".01"></label></div><br><div class="tools"><button title="Move earlier">←</button><button title="Play trim">▶</button><button title="Move later">→</button><button title="Remove">×</button></div>';
+    const player = card.querySelector("video");
+    player.src = "/media/" + clip.id;
+    const [left, play, right, remove] = card.querySelectorAll("button");
+    player.onloadedmetadata = () => (player.currentTime = clip.start);
+    player.ontimeupdate = () => {
+      if (player.currentTime >= clip.end) player.pause();
+    };
+    player.onpause = () => (play.textContent = "▶");
+    play.onclick = () => {
+      if (!player.paused) return player.pause();
+      player.currentTime = clip.start;
+      player.play();
+      play.textContent = "Ⅱ";
+    };
+    card.querySelectorAll("input").forEach((input, k) => {
+      const key = k ? "end" : "start";
+      input.value = clip[key];
+      input.max = clip.duration;
+      input.oninput = () => {
+        clip[key] = Number(input.value);
+        player.currentTime = clip[key];
+        saveTimeline();
+      };
+    });
+    left.disabled = !i;
+    right.disabled = i === clips.length - 1;
+    function move(to) {
+      clips.splice(i, 1);
+      if (to >= 0) clips.splice(to, 0, clip);
+      drawTimeline();
+    }
+    left.onclick = () => move(i - 1);
+    right.onclick = () => move(i + 1);
+    remove.onclick = () => move(-1);
+    track.append(card);
+  });
+  saveTimeline();
+}
+$("ratio").addEventListener("change", saveTimeline);
+$("add").onclick = () => {
+  let duration = Math.floor((current.duration || video.duration) * 100) / 100;
+  if (!duration || clips.length >= 12) {
+    $("status").textContent =
+      clips.length >= 12 ? "12 clip limit" : "Wait for the clip to load";
+    return;
+  }
+  clips.push({
+    id: current.url.split("/").pop(),
+    start: 0,
+    end: duration,
+    duration,
+  });
+  drawTimeline();
+  $("timeline").scrollIntoView({ block: "nearest" });
+  $("track").scrollLeft = $("track").scrollWidth;
+};
+$("join").onclick = async () => {
+  if (busy) return;
+  busy = true;
+  $("join").disabled = true;
+  $("joinError").textContent = "";
+  $("join").textContent = "Exporting…";
+  const ratio = $("ratio").value;
+  try {
+    const response = await fetch("/timeline", {
+      method: "POST",
+      headers: { "X-Studio": "1", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clips,
+        ratio,
+        quality: Number($("quality").value),
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error);
+    const entry = {
+      ...data,
+      label: "Timeline · " + ratio + " · " + new Date().toLocaleString(),
+    };
+    historyList.unshift(entry);
+    localStorage.setItem("movies", JSON.stringify(historyList));
+    show(entry);
+  } catch (e) {
+    $("joinError").textContent = e.message;
+  } finally {
+    busy = false;
+    $("join").textContent = "Export timeline";
+    saveTimeline();
+    $("go").disabled =
+      mode !== "local" && !($("provider").value === "wan" ? gpu : ai);
+  }
+};
+drawTimeline();

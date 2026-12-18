@@ -310,6 +310,56 @@
         height: 62px;
       }
     }
+
+    #timeline {
+      grid-column: 1/-1;
+    }
+    #track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 14px 0;
+    }
+    .clip {
+      background: #f4f2fb;
+      border: 1px solid #ded8ee;
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 222px;
+    }
+    .clip video {
+      height: 106px;
+      background: #211d33;
+      border-radius: 8px;
+    }
+    .clip button {
+      padding: 6px 10px;
+    }
+    #join {
+      background: #653be1;
+      color: white;
+    }
+    #timeline .tools,
+    #preview .tools {
+      flex-wrap: wrap;
+    }
+    #timeline .tools span {
+      color: #605872;
+    }
+    #quality {
+      width: auto;
+      margin: 0;
+    }
+    #add {
+      color: #5936c6;
+    }
+    #timeline h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    #joinError {
+      color: #a72e46;
+    }
   </style>
   <header>
     <div class="logo">▶</div>
@@ -364,6 +414,21 @@
           </div>
         </div>
         <div id="cloud" hidden>
+          <label
+            >Generation engine<select id="provider">
+              <option value="wan">Local GPU · Wan 2.2</option>
+              <option value="gemini">Cloud · Gemini Omni Flash</option>
+            </select></label
+          >
+          <label id="seedLabel"
+            >Seed<input
+              type="number"
+              id="seed"
+              value="42"
+              min="0"
+              max="2147483647"
+              required
+          /></label>
           <label for="promptText">Video prompt</label
           ><textarea
             id="promptText"
@@ -411,9 +476,24 @@
       </div>
       <div class="tools">
         <span id="status" role="status">Still preview</span
+        ><button hidden id="add">＋ Add to timeline</button
         ><a hidden id="download" download>Download MP4</a>
       </div>
     </article>
+
+    <section id="timeline">
+      <div class="tools">
+        <h2>Timeline</h2>
+        <span id="length"></span>
+        <select id="quality" aria-label="Output resolution">
+          <option value="720">720p</option>
+          <option value="1080">1080p</option>
+        </select>
+        <button id="join">Export timeline</button>
+      </div>
+      <div id="track"></div>
+      <div role="alert" id="joinError"></div>
+    </section>
   </main>
   <dialog id="historyBox">
     <div class="tools"><b>My exports</b><button id="close">Close</button></div>
