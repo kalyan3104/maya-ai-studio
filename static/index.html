@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Maya • Video Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7fb;
+      color: #221d36;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      height: 73px;
+      background: white;
+      padding: 0 5%;
+      border-bottom: 1px solid #e3e2eb;
+    }
+    b {
+      font-size: 23px;
+      letter-spacing: -1px;
+    }
+    .logo {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #a066ff, #592dea);
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      color: white;
+      font-size: 20px;
+    }
+    header span {
+      color: #726d82;
+      border-left: 1px solid #ddd;
+      padding-left: 16px;
+    }
+    button,
+    select,
+    textarea,
+    input,
+    a {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+      border: 0;
+      background: white;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 16px;
+    }
+    header button {
+      margin-left: auto;
+      border: 1px solid #dedce9;
+    }
+    main {
+      max-width: 1240px;
+      padding: 28px 4%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 405px 1fr;
+      gap: 24px;
+    }
+    section,
+    article {
+      border-radius: 22px;
+      border: 1px solid #e4e1ed;
+      background: white;
+      padding: 24px;
+      min-width: 0;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    nav {
+      padding: 4px;
+      background: #f3f2f8;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    nav button {
+      background: none;
+      color: #6d687d;
+      flex: 1;
+      font-size: 13px;
+      padding: 10px 3px;
+    }
+    nav .on {
+      background: white;
+      box-shadow: 0 2px 5px #22104419;
+      color: #6738de;
+    }
+    label,
+    .label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 18px 0 8px;
+    }
+    .row > * {
+      flex: 1;
+      min-width: 0;
+    }
+    .row label {
+      margin-bottom: 0;
+    }
+    textarea,
+    select,
+    input[type="number"] {
+      border: 1px solid #dcd9e7;
+      padding: 11px;
+      border-radius: 10px;
+      width: 100%;
+      background: #fcfbfe;
+      font-weight: 400;
+      outline-color: #7451ef;
+    }
+    select,
+    input[type="number"] {
+      margin-top: 7px;
+      height: 44px;
+    }
+    textarea {
+      resize: vertical;
+      line-height: 1.6;
+    }
+    #art button {
+      height: 86px;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    #art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 2%;
+    }
+    #art .on {
+      outline: 2px solid #7346ec;
+      outline-offset: 2px;
+    }
+    #upload {
+      border: 1px dashed #aea4c9 !important;
+      font-size: 13px;
+      color: #6941da;
+      background: #f9f7ff;
+    }
+    input {
+      accent-color: #7142e9;
+    }
+    input[type="checkbox"] {
+      vertical-align: middle;
+      width: 17px;
+      height: 17px;
+      margin: 0 6px 0 0;
+    }
+    #go,
+    a {
+      background: #7043ee;
+      color: white;
+    }
+    #go {
+      width: 100%;
+      margin-top: 23px;
+      padding: 15px;
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(0.94);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      background: #1a1824;
+      color: white;
+      padding: 18px;
+      gap: 14px;
+    }
+    .tools {
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .tools span {
+      color: #c6c1d8;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      flex: 1;
+      background:
+        radial-gradient(#ffffff13 1px, transparent 1px) 0 0/14px 14px,
+        #24212f;
+      border-radius: 13px;
+      overflow: hidden;
+      min-height: 440px;
+      padding: 16px;
+    }
+    #frame {
+      position: relative;
+      aspect-ratio: 9/16;
+      width: min(100%, 300px);
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 15px 44px #0006;
+    }
+    #poster,
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 6%;
+    }
+    video {
+      object-fit: contain;
+      max-height: 540px;
+    }
+    #sub {
+      position: absolute;
+      bottom: 8%;
+      left: 3%;
+      width: 94%;
+      text-align: center;
+      font-size: 17px;
+      color: white;
+      background: #100c21ce;
+      padding: 9px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+    #sub:empty,
+    [hidden] {
+      display: none !important;
+    }
+    p,
+    small {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #706883;
+    }
+    #error {
+      color: #b22646;
+    }
+    dialog {
+      border: none;
+      border-radius: 18px;
+      width: min(440px, 92%);
+    }
+    dialog::backdrop {
+      background: #17132999;
+    }
+    #items button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border-top: 1px solid #eee;
+    }
+    #items button:hover {
+      background: #f6f3ff;
+    }
+    #items {
+      max-height: 55vh;
+      overflow: auto;
+    }
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        max-width: 575px;
+        gap: 14px;
+        padding: 14px;
+      }
+      section {
+        padding: 18px;
+      }
+      header span {
+        display: none;
+      }
+      .stage {
+        min-height: 260px;
+      }
+      #frame {
+        max-width: 240px;
+      }
+      header {
+        height: 62px;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo">▶</div>
+    <b>Maya</b><span>Video Studio</span><button id="library">My exports</button>
+  </header>
+  <main>
+    <section>
+      <h1>Create video</h1>
+      <nav>
+        <button class="on" data-m="local">Motion</button
+        ><button data-m="image">Image to video</button
+        ><button data-m="text">Text to video</button>
+      </nav>
+      <form id="form">
+        <div id="images">
+          <div class="label">Reference image</div>
+          <div id="art" class="row">
+            <button type="button" data-a="star">
+              <img src="/static/star.png" alt="Kitten" /></button
+            ><button type="button" id="upload">＋ Upload</button>
+          </div>
+          <input
+            hidden
+            id="file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+          />
+        </div>
+        <div id="local">
+          <label for="scriptText">Narration</label
+          ><textarea
+            id="scriptText"
+            rows="2"
+            maxlength="180"
+            placeholder="Write a short line in Telugu or English"
+          >
+ఆకాశం నుంచి ఒక చుక్క నా మీద పడింది!</textarea>
+          <div class="row">
+            <label
+              >Voice<select id="voice">
+                <option value="te">Telugu</option>
+                <option value="en">English</option>
+                <option value="off">None</option>
+              </select></label
+            ><label
+              >Camera<select id="motion">
+                <option value="in">Zoom in</option>
+                <option value="out">Zoom out</option>
+                <option value="still">Fixed</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div id="cloud" hidden>
+          <label for="promptText">Video prompt</label
+          ><textarea
+            id="promptText"
+            maxlength="3000"
+            rows="5"
+            placeholder="Describe the action, camera, dialogue and sound…"
+          ></textarea>
+          <p id="notice"></p>
+        </div>
+        <div class="row">
+          <label
+            >Format<select id="ratio">
+              <option>9:16</option>
+              <option>16:9</option>
+            </select></label
+          ><label id="time"
+            >Seconds<input
+              type="number"
+              min="3"
+              max="60"
+              value="10"
+              id="seconds"
+              required
+          /></label>
+        </div>
+        <div class="row" id="sound">
+          <label><input type="checkbox" id="captions" checked />Captions</label
+          ><label><input type="checkbox" id="music" checked />Music</label>
+        </div>
+        <button id="go">✦ &nbsp; Render MP4</button>
+        <div id="error" role="alert"></div>
+      </form>
+    </section>
+    <article id="preview">
+      <div class="tools">
+        <strong id="title">Preview</strong><span id="meta"></span>
+      </div>
+      <div class="stage">
+        <div id="frame">
+          <img id="poster" alt="Scene preview" />
+          <div id="sub"></div>
+        </div>
+        <video controls playsinline hidden></video
+        ><span hidden id="empty">Your video will appear here</span>
+      </div>
+      <div class="tools">
+        <span id="status" role="status">Still preview</span
+        ><a hidden id="download" download>Download MP4</a>
+      </div>
+    </article>
+  </main>
+  <dialog id="historyBox">
+    <div class="tools"><b>My exports</b><button id="close">Close</button></div>
+    <div id="items"></div>
+  </dialog>
+  <script src="/static/app.js"></script>
+</html>
